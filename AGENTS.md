@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Lesson content, pack size, price and the lock rule live in `src/lib/lessons.ts`; pages read from it and never hard-code them. Why: one place to change topics, prices and languages.
+- Pack colors are CSS tokens in `src/styles.css`, applied with `style={{ background: "var(--token)" }}`. Why: token names come from data, so Tailwind can't see them as classes.
+- Speech uses the browser's built-in speech synthesis via `src/lib/speech.ts`. Why: no cost per play and works offline.

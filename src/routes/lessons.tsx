@@ -10,6 +10,7 @@ import {
   PACK_SIZE,
   findLanguage,
   isPackUnlocked,
+  nextLockedPack,
   type Language,
   type Pack,
 } from "@/lib/lessons";
@@ -62,6 +63,7 @@ function Lessons() {
   }
 
   const unlocked = isPackUnlocked(index, PURCHASED_PACK_IDS);
+  const upNext = unlocked ? nextLockedPack(index, PURCHASED_PACK_IDS) : undefined;
 
   return (
     <main className="mx-auto min-h-dvh max-w-md pb-12">
@@ -120,7 +122,10 @@ function Lessons() {
         </div>
 
         {unlocked ? (
-          <SentenceList pack={pack} language={language} />
+          <>
+            <SentenceList pack={pack} language={language} />
+            {upNext && <LockedPack pack={upNext} />}
+          </>
         ) : (
           <LockedPack pack={pack} />
         )}
@@ -185,19 +190,24 @@ function SentenceList({ pack, language }: { pack: Pack; language: Language }) {
 
 function LockedPack({ pack }: { pack: Pack }) {
   return (
-    <div className="mt-4 rounded-3xl border-2 border-border bg-card p-6 text-center">
+    <div
+      data-testid={`locked-${pack.id}`}
+      className="mt-4 rounded-3xl border-2 border-border bg-card p-6 text-center"
+    >
       <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-sun text-sun-foreground">
         <Lock className="size-8" />
       </div>
-      <h3 className="mt-4 text-2xl font-bold">This pack is locked</h3>
-      <p className="mt-2 text-muted-foreground">
-        Unlock {PACK_SIZE} new sentences about {pack.topic.toLowerCase()} for ${PACK_PRICE_USD}.
-      </p>
+      <h3 className="mt-4 text-2xl font-bold capitalize">
+        <span aria-hidden>{pack.emoji}</span> {pack.topic}
+      </h3>
+      <p className="mt-2 font-bold text-muted-foreground">{PACK_SIZE} sentences · Locked</p>
 
       <ul aria-hidden className="mt-5 grid gap-2 text-start">
         {pack.sentences.slice(0, 3).map((s) => (
           <li key={s.en} className="rounded-2xl bg-muted px-4 py-3">
-            <span className="font-display text-lg font-semibold blur-[5px] select-none">{s.en}</span>
+            <span className="font-display text-lg font-semibold blur-[5px] select-none">
+              {s.en}
+            </span>
           </li>
         ))}
       </ul>
@@ -206,7 +216,9 @@ function LockedPack({ pack }: { pack: Pack }) {
         variant="playful"
         size="xl"
         className="mt-6 w-full"
-        onClick={() => toast("Payments aren't switched on yet. This pack will be available to buy soon.")}
+        onClick={() =>
+          toast("Payments aren't switched on yet. This pack will be available to buy soon.")
+        }
       >
         Unlock for ${PACK_PRICE_USD}
       </Button>
